@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prenuvo × Ramp — Interactive Pre-Read</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Calm Harmony -->
+    <!-- Application Structure Plan: The application is designed as a single-page dashboard with a fixed sidebar navigation. This structure was chosen to transform the linear text document into a non-linear, interactive tool for a sales professional. It allows for quick, on-demand access to critical information like stakeholder personas, discovery questions, and proof points without extensive scrolling. The user flow is task-oriented: the AE can jump directly to the section they need to review pre-call, such as "Stakeholders" or the "Discovery Plan." Interactive elements like toggles for personas and an ROI calculator are included to encourage active engagement and internalization of the strategy, which is more effective for preparation than passive reading. -->
+    <!-- Visualization & Content Choices: 
+        - Key Metrics (Overview): Goal: Inform. Method: Styled HTML stat cards. Interaction: None. Justification: Quickly surfaces the most critical quantitative data from the report.
+        - Stakeholder Personas: Goal: Organize/Compare. Method: Tabbed content view controlled by buttons. Interaction: Click to toggle between CFO and Accountant views. Justification: Allows for focused study of each key player and direct comparison of their needs and Ramp's value proposition.
+        - Current vs. Future State (Value Props): Goal: Compare. Method: Side-by-side comparison using HTML/Tailwind. Interaction: Visual diagram. Justification: Clearly illustrates the core value proposition of moving from a fragmented 4-system stack to Ramp's unified platform.
+        - Time Savings Chart (Value Props): Goal: Compare/Inform. Method: Chart.js Bar Chart. Interaction: Hover for tooltips. Justification: Visually quantifies the impact of Ramp's automation based on customer data, making the value proposition more concrete.
+        - Customer Stories (Proof Points): Goal: Organize/Inform. Method: Interactive modals. Interaction: Click a logo to view the detailed case study. Justification: Presents social proof in a clean, organized manner without cluttering the main view.
+        - ROI Calculator (Proof Points): Goal: Compare/Engage. Method: HTML input slider + Chart.js Bar Chart. Interaction: User adjusts slider to see potential time savings calculated and visualized in real-time. Justification: A powerful engagement tool that allows the AE to internalize and model the potential ROI for Prenuvo directly.
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        .sidebar-link {
+            transition: all 0.2s ease-in-out;
+        }
+        .sidebar-link.active, .sidebar-link:hover {
+            background-color: #e7e5e4;
+            color: #1c1917;
+        }
+        .main-content-section {
+            display: none;
+        }
+        .main-content-section.active {
+            display: block;
+        }
+        .persona-btn.active {
+            background-color: #2563eb;
+            color: white;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 50;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            animation: slide-down 0.3s ease-out;
+        }
+        @keyframes slide-down {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-slate-800">
+    <div class="flex h-screen">
+        <!-- Sidebar Navigation -->
+        <nav class="w-64 bg-white border-r border-stone-200 p-4 flex flex-col fixed h-full">
+            <div class="mb-8">
+                <h1 class="text-xl font-bold text-slate-900">Prenuvo × Ramp</h1>
+                <p class="text-sm text-slate-500">Discovery Pre-Read</p>
+            </div>
+            <ul class="flex flex-col space-y-2">
+                <li><a href="#overview" class="sidebar-link active flex items-center p-2 rounded-lg text-slate-600 font-medium" data-section="overview">
+                    <span class="mr-3">🎯</span> Overview
+                </a></li>
+                <li><a href="#stakeholders" class="sidebar-link flex items-center p-2 rounded-lg text-slate-600 font-medium" data-section="stakeholders">
+                    <span class="mr-3">👥</span> Stakeholders
+                </a></li>
+                <li><a href="#discovery-plan" class="sidebar-link flex items-center p-2 rounded-lg text-slate-600 font-medium" data-section="discovery-plan">
+                    <span class="mr-3">📋</span> Discovery Plan
+                </a></li>
+                <li><a href="#value-props" class="sidebar-link flex items-center p-2 rounded-lg text-slate-600 font-medium" data-section="value-props">
+                    <span class="mr-3">⚡</span> Value Propositions
+                </a></li>
+                <li><a href="#proof-points" class="sidebar-link flex items-center p-2 rounded-lg text-slate-600 font-medium" data-section="proof-points">
+                    <span class="mr-3">🏆</span> Proof Points
+                </a></li>
+                <li><a href="#value-selling-framework" class="sidebar-link flex items-center p-2 rounded-lg text-slate-600 font-medium" data-section="value-selling-framework">
+                    <span class="mr-3">📝</span> My Value-Selling Framework
+                </a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-64 p-8 overflow-y-auto">
+            <!-- Overview Section -->
+            <section id="overview" class="main-content-section active">
+                <h2 class="text-3xl font-bold mb-2">Discovery Strategy Overview</h2>
+                <p class="text-slate-600 mb-6">High-level context for the discovery call with Prenuvo, a high-value opportunity.</p>
+
+                <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-800 p-4 rounded-r-lg mb-8">
+                    <p class="font-bold">Objective:</p>
+                    <p>Demonstrate structured discovery methodology and a value-selling approach in a 25-minute discovery call.</p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                        <h3 class="font-bold text-lg mb-2">⏰ New CFO Honeymoon Period</h3>
+                        <p class="text-slate-600">Jill Woodworth's 4-month tenure and Peloton background signal an ideal time for system evaluation and modernization before the status quo sets in.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                        <h3 class="font-bold text-lg mb-2">📈 Growth Inflection Point</h3>
+                        <p class="text-slate-600">With $120M in new funding, 15+ locations, and $800K in monthly spend, their operational complexity is rapidly increasing.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                        <h3 class="font-bold text-lg mb-2">🚨 System Breaking Point</h3>
+                        <p class="text-slate-600">Their fragmented 4-system stack (AMEX, Expensify, Bill.com, NetSuite) relies on manual processes that cannot scale with their growth.</p>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold mb-4">Key Company Vitals</h3>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">
+                        <p class="text-2xl font-bold">$800K</p>
+                        <p class="text-slate-500">Monthly Card Spend</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">
+                        <p class="text-2xl font-bold">350</p>
+                        <p class="text-slate-500">Employees</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">
+                        <p class="text-2xl font-bold">15+</p>
+                        <p class="text-slate-500">Clinic Locations</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">
+                        <p class="text-2xl font-bold">$120M</p>
+                        <p class="text-slate-500">Recent Funding</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stakeholders Section -->
+            <section id="stakeholders" class="main-content-section">
+                <h2 class="text-3xl font-bold mb-2">Value Personas</h2>
+                <p class="text-slate-600 mb-6">Understanding what drives each key stakeholder is crucial for a value-based conversation.</p>
+                <div class="flex space-x-2 mb-6 border-b border-stone-200">
+                    <button class="persona-btn active px-4 py-2 rounded-t-lg font-medium text-slate-600" data-persona="jill">🎯 Jill Woodworth (CFO)</button>
+                    <button class="persona-btn px-4 py-2 rounded-t-lg font-medium text-slate-600" data-persona="mike">📊 Mike Chen (Sr. Accountant)</button>
+                </div>
+
+                <div id="persona-content" class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                </div>
+            </section>
+            
+            <!-- Discovery Plan Section -->
+            <section id="discovery-plan" class="main-content-section">
+                <h2 class="text-3xl font-bold mb-2">Discovery Approach</h2>
+                <p class="text-slate-600 mb-6">A structured 25-minute plan to uncover priorities, map workflows, quantify pain, and define next steps.</p>
+                
+                <div class="space-y-4 mb-8">
+                    <div class="p-4 bg-white rounded-lg shadow-sm border border-stone-200">
+                        <h3 class="font-bold">🎯 [0-5 min] Understanding Priorities</h3>
+                        <p class="text-slate-600">Uncover Q4 finance goals, personal objectives, and what success looks like for their organization.</p>
+                    </div>
+                    <div class="p-4 bg-white rounded-lg shadow-sm border border-stone-200">
+                        <h3 class="font-bold">🔍 [5-15 min] Current State Deep-Dive</h3>
+                        <p class="text-slate-600">Map their existing workflow across AMEX, Expensify, Bill.com, and NetSuite. Identify specific friction points and bottlenecks.</p>
+                    </div>
+                    <div class="p-4 bg-white rounded-lg shadow-sm border border-stone-200">
+                        <h3 class="font-bold">🚨 [15-22 min] Problem Impact Quantification</h3>
+                        <p class="text-slate-600">Dig into the cost of manual processes, quantify the business impact of inefficiencies, and build urgency.</p>
+                    </div>
+                    <div class="p-4 bg-white rounded-lg shadow-sm border border-stone-200">
+                        <h3 class="font-bold">🚀 [22-25 min] Next Steps & MEDDIC</h3>
+                        <p class="text-slate-600">Understand their decision process, key stakeholders, timeline, and evaluation criteria.</p>
+                    </div>
+                </div>
+                
+                <h3 class="text-2xl font-bold mb-4">Key Question Strategy</h3>
+                <div class="overflow-x-auto bg-white rounded-lg shadow-sm border border-stone-200">
+                    <table class="w-full text-left">
+                        <thead class="bg-stone-50">
+                            <tr>
+                                <th class="p-4 font-semibold">Discovery Area</th>
+                                <th class="p-4 font-semibold">Key Question Example</th>
+                                <th class="p-4 font-semibold">What I'm Looking For</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-t border-stone-200">
+                                <td class="p-4 font-medium">🎯 Business Goals</td>
+                                <td class="p-4 text-slate-600">"What are Prenuvo's top finance priorities for Q4?"</td>
+                                <td class="p-4 text-slate-600">Strategic context, personal motivations, success metrics.</td>
+                            </tr>
+                            <tr class="border-t border-stone-200">
+                                <td class="p-4 font-medium">⚙️ Current Workflow</td>
+                                <td class="p-4 text-slate-600">"Walk me through how your $800K monthly spend flows from request to NetSuite?"</td>
+                                <td class="p-4 text-slate-600">Process steps, handoffs, bottlenecks, manual work.</td>
+                            </tr>
+                            <tr class="border-t border-stone-200">
+                                <td class="p-4 font-medium">🚨 Pain Points</td>
+                                <td class="p-4 text-slate-600">"What's most frustrating about managing spend across multiple locations?"</td>
+                                <td class="p-4 text-slate-600">Specific friction points, workarounds, team frustrations.</td>
+                            </tr>
+                             <tr class="border-t border-stone-200">
+                                <td class="p-4 font-medium">💰 Business Impact</td>
+                                <td class="p-4 text-slate-600">"How much time does your team spend chasing receipts or fixing coding errors?"</td>
+                                <td class="p-4 text-slate-600">Quantified pain, opportunity cost, business impact.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Value Propositions Section -->
+            <section id="value-props" class="main-content-section">
+                <h2 class="text-3xl font-bold mb-2">Connecting Ramp's Value</h2>
+                <p class="text-slate-600 mb-6">Demonstrating how Ramp directly addresses Prenuvo's scaling challenges.</p>
+
+                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                    <div class="bg-red-50 p-6 rounded-lg border border-red-200">
+                        <h3 class="text-xl font-bold mb-4">🚨 Current State: Fragmented & Manual</h3>
+                        <ul class="space-y-3 text-slate-700">
+                            <li class="flex items-start"><span class="mr-2 mt-1">🔴</span> 4 separate systems creating data silos and context switching.</li>
+                            <li class="flex items-start"><span class="mr-2 mt-1">🔴</span> Post-spend reconciliation leading to end-of-month surprises.</li>
+                            <li class="flex items-start"><span class="mr-2 mt-1">🔴</span> Manual receipt collection and coding is slow and error-prone.</li>
+                            <li class="flex items-start"><span class="mr-2 mt-1">🔴</span> Reactive expense rejection cycles frustrate employees.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-lg border border-green-200">
+                        <h3 class="text-xl font-bold mb-4">✅ Ramp Solution: Unified & Automated</h3>
+                        <ul class="space-y-3 text-slate-700">
+                           <li class="flex items-start"><span class="mr-2 mt-1 text-green-600">🟢</span> A single platform for all spend for unified reporting.</li>
+                           <li class="flex items-start"><span class="mr-2 mt-1 text-green-600">🟢</span> Real-time controls and visibility to prevent overspend.</li>
+                           <li class="flex items-start"><span class="mr-2 mt-1 text-green-600">🟢</span> AI-powered automation for receipts, coding, and sync.</li>
+                           <li class="flex items-start"><span class="mr-2 mt-1 text-green-600">🟢</span> Proactive policy enforcement before purchases happen.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold mb-4 text-center">Quantified Time Savings</h3>
+                 <p class="text-slate-600 mb-6 text-center">Based on results from similar multi-location customers.</p>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                    <div class="chart-container">
+                        <canvas id="timeSavedChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Proof Points Section -->
+            <section id="proof-points" class="main-content-section">
+                 <h2 class="text-3xl font-bold mb-2">Customer Success & ROI</h2>
+                <p class="text-slate-600 mb-6">Evidence from healthcare and multi-location companies mirroring Prenuvo's challenges.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div id="samgi-btn" class="customer-logo-btn cursor-pointer text-center bg-white p-6 rounded-lg shadow-sm border border-stone-200 hover:shadow-md hover:border-blue-500 transition-all">
+                        <h4 class="text-lg font-bold">SAMGI</h4>
+                        <p class="text-sm text-slate-500">Multi-Location Healthcare</p>
+                    </div>
+                    <div id="heyday-btn" class="customer-logo-btn cursor-pointer text-center bg-white p-6 rounded-lg shadow-sm border border-stone-200 hover:shadow-md hover:border-blue-500 transition-all">
+                        <h4 class="text-lg font-bold">Heyday Skincare</h4>
+                        <p class="text-sm text-slate-500">23+ Entity Management</p>
+                    </div>
+                    <div id="rarebreed-btn" class="customer-logo-btn cursor-pointer text-center bg-white p-6 rounded-lg shadow-sm border border-stone-200 hover:shadow-md hover:border-blue-500 transition-all">
+                        <h4 class="text-lg font-bold">Rarebreed Veterinary</h4>
+                        <p class="text-sm text-slate-500">120+ Locations</p>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold mb-4">Interactive ROI Calculator</h3>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <label for="hoursInput" class="block font-medium mb-2">Monthly hours spent on manual reconciliation:</label>
+                            <input type="range" id="hoursInput" min="10" max="200" value="80" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer">
+                            <p class="text-center font-bold text-2xl mt-2"><span id="hoursValue">80</span> hours</p>
+                             <p class="text-center text-slate-500 text-sm mt-2">Adjust the slider to estimate Prenuvo's current manual workload.</p>
+                        </div>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="roiChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- My Value-Selling Framework Section -->
+            <section id="value-selling-framework" class="main-content-section">
+                <h2 class="text-3xl font-bold mb-2">My Value-Selling Framework</h2>
+                <p class="text-slate-600 mb-6">This document provides a comprehensive overview of my preparation and value-selling approach for the Prenuvo discovery call. It demonstrates my understanding of Ramp's product, competitive landscape, and strategic sales methodologies. My goal is to use this framework to drive a productive conversation and identify a clear path to partnership.</p>
+                
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200 mb-6">
+                    <h3 class="text-xl font-bold mb-2">Pre-Call Research & Hypotheses</h3>
+                    <p class="text-slate-600 mb-4">I've identified that the recent hiring of a new CFO, combined with Prenuvo's rapid multi-location growth and fragmented financial systems, creates a "perfect storm" for a change in operational systems. My key hypotheses for the call are that Jill Woodworth will be motivated by scalable processes and strategic control, while Mike Chen will be focused on day-to-day operational efficiency.</p>
+                    <p class="text-slate-600 mb-4">I understand that Ramp's all-in-one platform provides a compelling alternative to their current stack of AMEX, Expensify, Bill.com, and NetSuite. Our key differentiators include real-time controls, AI-powered automation, and a unified platform that reduces manual reconciliation.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200 mb-6">
+                    <h3 class="text-xl font-bold mb-2">Discovery Approach & MEDDIC</h3>
+                    <p class="text-slate-600 mb-4">My discovery approach is structured to uncover business priorities, map current workflows, and quantify the impact of existing pain points. I will use a **MEDDIC** framework to ensure I gather all the critical information needed to progress the opportunity. I will be looking to identify the key metrics for success, confirm the economic buyer (Jill Woodworth), understand their decision criteria and process, and identify a champion (Mike Chen) to navigate the partnership internally.</p>
+                    <p class="text-slate-600 mb-4">I will actively listen for opportunities to tie Ramp's capabilities directly to their challenges, building a strong value-based case from the first conversation.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                    <h3 class="text-xl font-bold mb-2">Best Next Steps & Potential Obstacles</h3>
+                    <p class="text-slate-600 mb-4">The ideal next step would be a technical deep-dive to demonstrate Ramp's platform in action, focusing specifically on how we integrate with NetSuite and solve their multi-location challenges. I anticipate potential obstacles such as the time required for implementation or the misconception that Ramp is "just another card," and I am prepared to address these head-on by highlighting our rapid implementation and all-in-one platform value.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Customer Story Modal -->
+    <div id="customerModal" class="modal">
+        <div class="modal-content bg-white mx-auto my-12 p-8 rounded-lg shadow-xl w-full max-w-2xl">
+            <div class="flex justify-between items-center mb-4">
+                 <h3 id="modal-title" class="text-2xl font-bold"></h3>
+                 <button id="closeModal" class="text-slate-500 hover:text-slate-800 text-2xl">&times;</button>
+            </div>
+            <div id="modal-body">
+                <p class="font-semibold text-slate-800">Challenge:</p>
+                <p id="modal-challenge" class="mb-4 text-slate-600"></p>
+                <p class="font-semibold text-slate-800">Result:</p>
+                <p id="modal-result" class="mb-4 text-slate-600"></p>
+                <blockquote class="border-l-4 border-blue-500 pl-4 italic text-slate-700">
+                    <p id="modal-quote"></p>
+                    <cite id="modal-cite" class="block mt-2 text-sm not-italic text-slate-500"></cite>
+                </blockquote>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const sidebarLinks = document.querySelectorAll('.sidebar-link');
+    const contentSections = document.querySelectorAll('.main-content-section');
+    let roiChartInstance;
+
+    const personaData = {
+        jill: {
+            title: '🎯 Jill Woodworth - CFO (Primary Decision Maker)',
+            content: `
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead><tr class="bg-stone-50">
+                            <th class="p-4 font-semibold">What She Cares About</th>
+                            <th class="p-4 font-semibold">Her Pain Points</th>
+                            <th class="p-4 font-semibold">Ramp Value</th>
+                        </tr></thead>
+                        <tbody>
+                            <tr class="border-t border-stone-200">
+                                <td class="p-4 align-top"><strong>Strategic Control</strong><br>Board reporting accuracy, visibility across locations, scalable growth processes.</td>
+                                <td class="p-4 align-top"><strong>Limited Oversight</strong><br>Can't see spend in real-time, multi-location complexity, manual month-end reconciliation.</td>
+                                <td class="p-4 align-top"><strong>Executive Dashboard</strong><br>Real-time spend visibility, location-level budget controls, automated NetSuite sync.</td>
+                            </tr>
+                            <tr class="border-t border-stone-200">
+                                <td class="p-4 align-top"><strong>Operational Efficiency</strong><br>Streamlined finance ops, reduced manual work, team productivity.</td>
+                                <td class="p-4 align-top"><strong>System Fragmentation</strong><br>4 separate platforms to manage, manual data entry, exception handling.</td>
+                                <td class="p-4 align-top"><strong>Unified Platform</strong><br>Single system for all spend, automated workflows, policy enforcement.</td>
+                            </tr>
+                            <tr class="border-t border-stone-200">
+                                <td class="p-4 align-top"><strong>Growth Enablement</strong><br>Finance systems that scale, process standardization, compliance.</td>
+                                <td class="p-4 align-top"><strong>Scaling Challenges</strong><br>Current stack doesn't scale, complex new location onboarding.</td>
+                                <td class="p-4 align-top"><strong>Scalable Infrastructure</strong><br>Location-based controls, standardized approval workflows.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>`
+        },
+        mike: {
+            title: '📊 Mike Chen - Senior Accountant (Daily User)',
+            content: `
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead><tr class="bg-stone-50">
+                            <th class="p-4 font-semibold">What He Cares About</th>
+                            <th class="p-4 font-semibold">His Pain Points</th>
+                            <th class="p-4 font-semibold">Ramp Value</th>
+                        </tr></thead>
+                        <tbody>
+                            <tr class="border-t border-stone-200">
+                                <td class="p-4 align-top"><strong>Day-to-Day Efficiency</strong><br>Fast transaction processing, easy categorization, minimal manual work.</td>
+                                <td class="p-4 align-top"><strong>Manual Overhead</strong><br>Chasing receipts constantly, manual AMEX coding, Expensify export/import.</td>
+                                <td class="p-4 align-top"><strong>Automation</strong><br>Auto-receipt capture, AI-powered categorization, direct NetSuite integration.</td>
+                            </tr>
+                             <tr class="border-t border-stone-200">
+                                <td class="p-4 align-top"><strong>Accurate Reporting</strong><br>Clean month-end close, proper GL coding, audit trail.</td>
+                                <td class="p-4 align-top"><strong>Data Quality Issues</strong><br>Inconsistent categorization, manual reconciliation errors, multiple data sources.</td>
+                                <td class="p-4 align-top"><strong>Data Integrity</strong><br>Consistent coding rules, real-time sync, audit-ready reporting.</td>
+                            </tr>
+                            <tr class="border-t border-stone-200">
+                                <td class="p-4 align-top"><strong>Process Simplicity</strong><br>User-friendly interfaces, streamlined workflows, less context switching.</td>
+                                <td class="p-4 align-top"><strong>System Complexity</strong><br>Managing 4 platforms, training users, complex approval chains.</td>
+                                <td class="p-4 align-top"><strong>Unified Experience</strong><br>Single platform for all users, intuitive mobile app, simplified approvals.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>`
+        }
+    };
+
+    const customerData = {
+        samgi: {
+            title: "SAMGI (Surgical Affiliates)",
+            challenge: "Manual expense processes across multiple surgical centers leading to wasted time and slow month-end closes.",
+            result: "Saved 25-35 hours/month, achieved a 1-day faster month-end close, and improved fraud protection.",
+            quote: "We transitioned to Ramp without a hitch—our vendors didn't even notice. Plus, we were able to switch to suppliers with better pricing, thanks to Ramp's automated receipts and controlled budgets.",
+            cite: "- Kathleen Cole, Corporate Controller"
+        },
+        heyday: {
+            title: "Heyday Skincare",
+            challenge: "Fragmented financial systems and lack of real-time visibility across 23 corporate-owned locations.",
+            result: "Achieved 3-5% total savings, saved 5-15 hours monthly for the finance team, and gained critical oversight.",
+            quote: "Ramp has been a saving grace by organizing and consolidating systems and giving us real time visibility across 23 entities.",
+            cite: "- Shawn Gordon, Sr. Accounting Manager"
+        },
+        rarebreed: {
+            title: "Rarebreed Veterinary",
+            challenge: "Processing over $100M across 105 locations with limited credit lines and heavy manual administration.",
+            result: "Reduced reimbursements from 2.5 weeks to just 3 days and successfully supported the opening of 105 new locations.",
+            quote: "I can look in Ramp and see my spend for the month immediately. I don't have to go on 14 different platforms. It's all right there.",
+            cite: "- Eric Chabot, VP of Accounting & Controller"
+        }
+    };
+
+    function setActiveSection(sectionId) {
+        contentSections.forEach(section => {
+            section.classList.toggle('active', section.id === sectionId);
+        });
+        sidebarLinks.forEach(link => {
+            link.classList.toggle('active', link.dataset.section === sectionId);
+        });
+    }
+
+    sidebarLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const sectionId = e.currentTarget.dataset.section;
+            setActiveSection(sectionId);
+            window.location.hash = sectionId;
+        });
+    });
+
+    const personaBtns = document.querySelectorAll('.persona-btn');
+    const personaContent = document.getElementById('persona-content');
+
+    function renderPersona(personaId) {
+        personaContent.innerHTML = personaData[personaId].content;
+        personaBtns.forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.persona === personaId);
+        });
+    }
+
+    personaBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            renderPersona(e.currentTarget.dataset.persona);
+        });
+    });
+    
+    function initTimeSavedChart() {
+        const ctx = document.getElementById('timeSavedChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Reconciliation', 'Month-End Close', 'Reimbursements'],
+                datasets: [{
+                    label: 'Time Saved with Ramp',
+                    data: [90, 52, 90],
+                    backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: {
+                    legend: { display: false },
+                    title: { display: true, text: 'Typical Time Savings (%)' },
+                     tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.dataset.label}: ${context.raw}% reduction`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 100,
+                         ticks: {
+                            callback: function(value) {
+                                return value + '%'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    function updateRoiChart(hours) {
+        const timeSavedMin = hours * 0.50;
+        const timeSavedMax = hours * 0.75;
+        const data = {
+            labels: ['Current Manual Work', 'Time with Ramp (Est.)'],
+            datasets: [{
+                label: 'Hours per Month',
+                data: [hours, hours - timeSavedMax],
+                backgroundColor: ['rgba(239, 68, 68, 0.7)', 'rgba(34, 197, 94, 0.7)'],
+                borderColor: ['rgba(239, 68, 68, 1)', 'rgba(34, 197, 94, 1)'],
+                borderWidth: 1
+            }]
+        };
+
+        if (roiChartInstance) {
+            roiChartInstance.data = data;
+            roiChartInstance.update();
+        } else {
+            const ctx = document.getElementById('roiChart').getContext('2d');
+            roiChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        title: { display: true, text: 'Potential Monthly Time Savings' },
+                        tooltip: {
+                             callbacks: {
+                                label: function(context) {
+                                    if(context.dataIndex === 1) {
+                                        return `Saved: ${timeSavedMin.toFixed(0)}-${timeSavedMax.toFixed(0)} hours`;
+                                    }
+                                    return `Current: ${context.raw} hours`;
+                                }
+                            }
+                        }
+                    },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+    }
+
+    const hoursInput = document.getElementById('hoursInput');
+    const hoursValue = document.getElementById('hoursValue');
+    hoursInput.addEventListener('input', (e) => {
+        const hours = parseInt(e.target.value);
+        hoursValue.textContent = hours;
+        updateRoiChart(hours);
+    });
+
+    const modal = document.getElementById('customerModal');
+    const closeModalBtn = document.getElementById('closeModal');
+    document.querySelectorAll('.customer-logo-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const customerId = btn.id.replace('-btn', '');
+            const data = customerData[customerId];
+            document.getElementById('modal-title').innerText = data.title;
+            document.getElementById('modal-challenge').innerText = data.challenge;
+            document.getElementById('modal-result').innerText = data.result;
+            document.getElementById('modal-quote').innerText = data.quote;
+            document.getElementById('modal-cite').innerText = data.cite;
+            modal.style.display = 'flex';
+        });
+    });
+
+    closeModalBtn.onclick = () => modal.style.display = 'none';
+    window.onclick = (event) => {
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+    
+    const initialHash = window.location.hash.replace('#', '');
+    if (initialHash) {
+        setActiveSection(initialHash);
+    } else {
+        setActiveSection('overview');
+    }
+
+    renderPersona('jill');
+    initTimeSavedChart();
+    updateRoiChart(parseInt(hoursInput.value));
+});
+</script>
+</body>
+</html>
+
